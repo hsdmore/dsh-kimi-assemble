@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict'
 
 import { resolveConfig } from '../lib/config.mjs'
+import { configureI18n } from '../lib/i18n.mjs'
 import { buildTools } from '../lib/tools/index.mjs'
 import { resetAddrCache } from '../lib/webbridge.mjs'
 import { resetState as resetCuState } from '../lib/kimicu.mjs'
@@ -75,7 +76,9 @@ const ctx = {
   systemPrompt: { getSectionOrder: () => 3000, section: () => () => {} },
 }
 
-const config = resolveConfig({})
+// 下面的断言按中文文案写的：显式切到中文，和插件 apply() 里先定语言的顺序一致
+const config = resolveConfig({ language: 'zh' })
+configureI18n(config)
 resetAddrCache()
 resetCuState()
 const tools = buildTools({ config, ctx })

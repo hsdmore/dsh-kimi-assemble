@@ -23,7 +23,7 @@ import { CU_ACTIONS } from '../lib/tools/computer.mjs'
 import { KimiError, CODES } from '../lib/errors.mjs'
 import { buildTools } from '../lib/tools/index.mjs'
 import { clearStalePidFile } from '../lib/webbridge.mjs'
-import { diffLines, normalizeMeta, sessionState, signature } from '../lib/browser-state.mjs'
+import { diffLines, normalizeMeta, readableUrl, sessionState, signature } from '../lib/browser-state.mjs'
 
 let passed = 0
 let failed = 0
@@ -500,6 +500,13 @@ test('truncate：短文本原样，长文本标记截断', () => {
 // ---------------------------------------------------------------------------
 // 页面状态层（browser-state）：纯函数，离线可测
 // ---------------------------------------------------------------------------
+await testAsync('状态：页面 url 里的中文解码成可读形式，URL 结构字符保持编码', async () => {
+  assert.equal(normalizeMeta({ url: 'https://x/?q=%E4%B8%AD%E6%96%87' }).url, 'https://x/?q=中文')
+  assert.equal(readableUrl('https://x/a%2Fb?x=1%26y%3D2'), 'https://x/a%2Fb?x=1%26y%3D2')
+  assert.equal(readableUrl('https://x/?q=%E4%B8'), 'https://x/?q=%E4%B8', '坏编码原样返回而不是抛错')
+  assert.equal(readableUrl('https://x/plain'), 'https://x/plain')
+})
+
 await testAsync('状态：normalizeMeta 收敛成固定形状并补默认值', async () => {
   const meta = normalizeMeta({ url: 'https://x/', title: 'T', nodes: '12' })
   assert.equal(meta.url, 'https://x/')

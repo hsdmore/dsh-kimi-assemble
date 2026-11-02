@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `kimi_browser_act` `press` with a selector focused the target twice for key chords; with an aria ref that
   meant two real clicks, which toggled switches and checkboxes back.
 - `kimi_browser_wait` / `wait_for`: text containing `$&`, `` $` `` or `$'` was mangled by `String.replace`.
+- Page URLs are shown decoded (`?q=中文` instead of `?q=%E4%B8%AD%E6%96%87`) in `kimi_browser_open`, the page-state
+  line and `kimi_browser_wait url=` matching; reserved characters stay encoded and malformed escapes are left as-is.
+- `test/integration.mjs` now sets the language to Chinese before asserting on Chinese messages.
 - KimiCU: after the agent exits or crashes, the next call restarts it once instead of failing with a raw
   `ENOENT` until the plugin is reloaded; if that fails it reports the new `KIMI_CU_AGENT_DOWN`.
 
