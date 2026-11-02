@@ -1,4 +1,4 @@
-# dsh-kimi-assemble —— Kimi browser extension (WebBridge) + KimiCU desktop control → native DSH tools
+# dsh-kimicu (KimiCU, a fork of dsh-kimi-assemble) —— Kimi browser extension (WebBridge) + KimiCU desktop control → native DSH tools
 # ============================================================================
 # This bundle only mounts the plugin into the profile; the `config` below are the overrides
 # this deployment wants. Install: plugin_manager install_bundle target=<this directory>
@@ -8,8 +8,8 @@
 #       code defaults in lib/config.mjs.
 # ============================================================================
 - insert:
-    - id: kimi-assemble
-      name: dsh-kimi-assemble
+    - id: kimicu
+      name: dsh-kimicu
       config:
         # Browser (Kimi extension / WebBridge daemon, default 127.0.0.1:10086)
         webbridgeEnabled: true

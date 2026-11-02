@@ -1,5 +1,5 @@
 /**
- * dsh-kimi-assemble —— 把 Kimi 浏览器扩展（WebBridge）与 KimiCU 桌面控制
+ * dsh-kimicu（KimiCU）—— 基于 dsh-kimi-assemble 的分支：把 Kimi 浏览器扩展（WebBridge）与 KimiCU 桌面控制
  * ============================================================================
  * 干什么：在 DSH Host 进程里直连两条本地能力，注册成原生工具
  *   - kimi_browser_*  → http://127.0.0.1:10086（Kimi 扩展 daemon）
@@ -26,7 +26,7 @@ import { resetAddrCache } from './lib/webbridge.mjs'
 import { resetState as resetCuState } from './lib/kimicu.mjs'
 import { configureDiag } from './lib/diag.mjs'
 
-export const name = 'kimi-assemble'
+export const name = 'kimicu'
 
 /**
  * 版本标记：写进日志，方便确认 HMR 是否加载到新代码。
@@ -49,7 +49,7 @@ export function apply(ctx, rawConfig) {
   const diag = configureDiag({ enabled: config.diagnostics, maxBytes: config.diagnosticsMaxKb * 1024 })
   const log = (message) => {
     try {
-      ctx.logger?.info?.(`kimi-assemble: ${message}`)
+      ctx.logger?.info?.(`kimicu: ${message}`)
     } catch {
       /* 日志失败不影响功能 */
     }
@@ -77,18 +77,18 @@ export function apply(ctx, rawConfig) {
         }
       }
     }
-  }, 'kimi-assemble.tools')
+  }, 'kimicu.tools')
 
   // 系统提示段（只在工具可见时输出内容）
-  ctx.effect(() => registerGuidance(ctx, config), 'kimi-assemble.guidance')
+  ctx.effect(() => registerGuidance(ctx, config), 'kimicu.guidance')
 
   // 同名 runtime skill：顶掉教模型用 curl / js cell 的旧 skill。
   // 必须挂在 agent scope 上（preset 层），全局注册会被 preset 层的用户级同名 skill 盖掉。
-  ctx.effect(() => installSkillRegistrations(ctx, config), 'kimi-assemble.skills')
+  ctx.effect(() => installSkillRegistrations(ctx, config), 'kimicu.skills')
 
   // 卸载时清掉进程内缓存（地址/管道），避免下次重载用到过期值
   ctx.effect(() => () => {
     resetAddrCache()
     resetCuState()
-  }, 'kimi-assemble.cache')
+  }, 'kimicu.cache')
 }

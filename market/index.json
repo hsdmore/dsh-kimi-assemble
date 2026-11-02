@@ -54,7 +54,7 @@
   },
   "plugins": [
     {
-      "name": "dsh-kimi-assemble",
+      "name": "dsh-kimicu",
       "title": {
         "en": "Kimi Local Bridges",
         "zh": "Kimi 能力本地集成"
@@ -94,9 +94,11 @@
       "versions": [
         {
           "version": "1.3.1",
-          "publishTimestamp": 1793334832,
+          "publishTimestamp": 1793631026,
           "source": {
-            "type": "npm"
+            "type": "git",
+            "url": "https://github.com/KexinCC/dsh-kimi-assemble",
+            "commit": "8af44b61786a0ed856aae07d468d01641ac6649b"
           },
           "engines": {
             "dsh": ">=0.2.0"

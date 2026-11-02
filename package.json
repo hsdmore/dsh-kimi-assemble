@@ -1,5 +1,5 @@
 {
-  "name": "dsh-kimi-assemble",
+  "name": "dsh-kimicu",
   "version": "1.3.1",
   "description": "Native DeepSeek Harness tools for the Kimi browser extension (WebBridge) and KimiCU desktop control: kimi_browser_* drives the user's real logged-in browser, kimi_cu_* observes and operates Windows desktops.",
   "keywords": [
@@ -74,6 +74,6 @@
     "test:assert": "node test/assert.mjs"
   },
   "bin": {
-    "kimi-assemble-doctor": "scripts/doctor.mjs"
+    "kimicu-doctor": "scripts/doctor.mjs"
   }
 }

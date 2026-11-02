@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Kimi 能力本地集成",
+    "title": "KimiCU",
     "description": "把 Kimi 浏览器扩展与 KimiCU 桌面控制接成本地原生工具。需先安装 Kimi 官方浏览器扩展（本地调用无需 Kimi 账号）；桌面控制另需 Windows 上的 KimiCU —— 本插件是桥，不带运行时。"
   }
 }
