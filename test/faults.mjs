@@ -343,6 +343,61 @@ await check('click 在所有帧都找不到元素 → KIMI_WEBRIDGE_TOOL（不�
   }
 })
 
+// 15. 观察窗口：截图或无障碍树有一样坏了，降级成只要另一样
+{
+  const { captureWindowState } = await import('../lib/tools/computer.mjs')
+  /** 按 (截图, 文本) 组合决定成败的假 call，并记下每次请求的组合 */
+  const fakeCu = (fails) => {
+    const seen = []
+    const call = async (method, args) => {
+      assert.equal(method, 'get_window_state')
+      const key = `${args.include_screenshot ? 'shot' : '-'}+${args.include_text ? 'text' : '-'}`
+      seen.push(key)
+      if (fails[key]) throw new Error(fails[key])
+      return { key }
+    }
+    return { call, seen }
+  }
+  const both = { includeScreenshot: true, includeText: true }
+  const TREE_ERR = 'KimiCU UIA walker repeated an element; incomplete tree rejected'
+
+  await check('observe：无障碍树读不了 → 直接改要截图，并说明原因', async () => {
+    const { call, seen } = fakeCu({ 'shot+text': TREE_ERR, '-+text': TREE_ERR })
+    const out = await captureWindowState(call, { id: 1 }, both)
+    assert.equal(out.state.key, 'shot+-')
+    assert.deepEqual(seen, ['shot+text', 'shot+-'], '应先试只要截图，不浪费一次只要文本')
+    assert.match(out.treeNote, /UIA walker/)
+    assert.equal(out.captureNote, '')
+  })
+
+  await check('observe：截图抓不到 → 改要文本（原有行为不变）', async () => {
+    const { call, seen } = fakeCu({ 'shot+text': 'WGC capture returned a nearly black frame' })
+    const out = await captureWindowState(call, { id: 1 }, both)
+    assert.equal(out.state.key, '-+text')
+    assert.deepEqual(seen, ['shot+text', '-+text'])
+    assert.match(out.captureNote, /nearly black/)
+    assert.equal(out.treeNote, '')
+  })
+
+  await check('observe：猜错方向时再试另一样', async () => {
+    const { call, seen } = fakeCu({ 'shot+text': 'something odd', '-+text': TREE_ERR })
+    const out = await captureWindowState(call, { id: 1 }, both)
+    assert.equal(out.state.key, 'shot+-')
+    assert.deepEqual(seen, ['shot+text', '-+text', 'shot+-'])
+  })
+
+  await check('observe：两样都拿不到 → 抛最初的错误', async () => {
+    const { call } = fakeCu({ 'shot+text': 'first', '-+text': 'second', 'shot+-': 'third' })
+    await assert.rejects(() => captureWindowState(call, { id: 1 }, both), /first/)
+  })
+
+  await check('observe：只要了一样时失败不降级', async () => {
+    const { call, seen } = fakeCu({ '-+text': TREE_ERR })
+    await assert.rejects(() => captureWindowState(call, { id: 1 }, { includeScreenshot: false, includeText: true }), /UIA/)
+    assert.deepEqual(seen, ['-+text'])
+  })
+}
+
 console.log(`\n故障注入：${passed} 通过，${failed} 失败`)
 if (failed > 0) {
   for (const { name, error } of failures) console.error(`✗ ${name}\n  ${error.stack ?? error.message}`)

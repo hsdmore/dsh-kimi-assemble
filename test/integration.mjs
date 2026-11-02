@@ -135,13 +135,25 @@ await check('kimi_cu_observe：无障碍树 + 截图变成 image 块（抓不到
   assert.ok(list.value.windows.length > 0, '没有窗口')
 
   // 有些窗口（输入法宿主、受保护窗口、被遮挡/最小化）WGC 抓不到图 ——
-  // 工具必须降级成纯文本而不是整体失败。这里逐个试，记录两类结果。
+  // 工具必须降级成纯文本而不是整体失败。反过来，有些自绘窗口运行时读不了无障碍树
+  // （「UIA walker repeated an element」）—— 工具必须降级成只给截图。这里逐个试，记录结果。
   let withImage = null
   let degraded = null
   for (const item of list.value.windows) {
     if (!item.title) continue
     const before = images.length
     const { value, content } = await call('kimi_cu_observe', { window: item.id, max_chars: 4000 })
+    if (value.treeNote) {
+      // 树读不了的降级路径：没有文本，但 render 明确说明了原因，并且截图照常附上
+      assert.equal(value.text, '')
+      assert.match(content[0].text, /无障碍文本读取失败/)
+      if (content.some((block) => block.type === 'image')) {
+        assert.ok(images.length > before, '截图没有进入附件服务')
+        withImage = item
+        break
+      }
+      continue
+    }
     assert.ok(value.text.length > 0, `窗口 ${item.id} 的无障碍树为空`)
     assert.match(value.text, /\[\d+\]/, '无障碍树没有 [index] 标签')
     const imageBlocks = content.filter((block) => block.type === 'image')

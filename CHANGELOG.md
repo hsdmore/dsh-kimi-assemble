@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `kimi_cu_observe` and the `observe` step of `kimi_cu_script` now also degrade the other way: when the runtime
+  cannot read a window's accessibility tree (e.g. "UIA walker repeated an element; incomplete tree rejected" on
+  some custom-drawn windows), they return the screenshot alone with a note to target by x/y, instead of failing.
+  The degradation reason is capped at 240 characters, and script steps show it even when they returned no text.
 - WebBridge commands no longer request `/status` before every call; the daemon is checked once and
   re-checked only when a request cannot be delivered (retried once, only when it never reached the daemon).
 - `kimi_browser_click` installs the popup probe and counts tabs in parallel, and skips both when `popupWatch` is off.
