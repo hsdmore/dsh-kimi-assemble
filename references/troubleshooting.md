@@ -32,6 +32,7 @@ Frequent non-error messages:
 |---|---|---|
 | `KIMI_CU_NOT_INSTALLED` | `kimi-cu.exe` not found | run https://cdn.kimi.com/kimi-computer-use-windows/latest/setup_windows.cmd , or set `kimicuExePath` |
 | `KIMI_CU_AGENT_START_FAILED` | the runtime is present but `start-agent` failed | run `kimi-cu.exe doctor`, then `kimi-cu.exe start-agent` |
+| `KIMI_CU_AGENT_DOWN` | the agent's pipe vanished (agent exited or crashed) and one automatic restart did not bring it back | call `kimi_status` with `deep=true`; if it still fails run `kimi-cu.exe doctor` |
 | `KIMI_CU_RUNTIME_TOO_OLD` | version < 0.3.0, or an unparsable version string | upgrade with the setup script |
 | `KIMI_CU_BUSY` | another session holds input (`computer_use_busy`) | stop sending input; read-only observation usually still works; **do not** kill the other session |
 | `KIMI_CU_TIMEOUT` | one call timed out | the action **may already have taken effect**: observe before deciding, do not blindly retry |

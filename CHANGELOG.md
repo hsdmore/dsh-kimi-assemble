@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `kimi_browser_click`: when the element is missing from the top document and every frame, it now
+  reports `KIMI_WEBRIDGE_TOOL` with the frame list instead of crashing with `ReferenceError: CODES is not defined`.
+- `kimi_browser_fill` with `submit=true` no longer submits twice on slow forms: before escalating to the next
+  route it checks whether the previous one landed late. The submit button is now looked up from the filled
+  input's own form, and the page-wide fallback only fires when the page has exactly one submit button.
+- `kimi_browser_act` `press` with a selector focused the target twice for key chords; with an aria ref that
+  meant two real clicks, which toggled switches and checkboxes back.
+- `kimi_browser_wait` / `wait_for`: text containing `$&`, `` $` `` or `$'` was mangled by `String.replace`.
+- KimiCU: after the agent exits or crashes, the next call restarts it once instead of failing with a raw
+  `ENOENT` until the plugin is reloaded; if that fails it reports the new `KIMI_CU_AGENT_DOWN`.
+
+### Changed
+
+- WebBridge commands no longer request `/status` before every call; the daemon is checked once and
+  re-checked only when a request cannot be delivered (retried once, only when it never reached the daemon).
+- `kimi_browser_click` installs the popup probe and counts tabs in parallel, and skips both when `popupWatch` is off.
+- `kimi_browser_read` skips the iframe listing when the page meta already says there are no frames.
+- Image-input support of the current model is cached for five minutes instead of looked up per screenshot.
+
 ## [1.3.1] — 2026-10-30
 
 Field report from real work inside a corporate portal (an OA behind an iframe, Element UI style

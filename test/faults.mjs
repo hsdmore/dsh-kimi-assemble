@@ -260,6 +260,89 @@ await check('非 Windows → KIMI_UNSUPPORTED_PLATFORM', async () => {
   }
 })
 
+/** 一个最小的「正常」daemon：/status 报 running，/command 交给 onCommand。 */
+async function okDaemon(onCommand, counters = { status: 0, command: 0 }) {
+  const daemon = await fakeDaemon((req, res) => {
+    let body = ''
+    req.on('data', (chunk) => (body += chunk))
+    req.on('end', () => {
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      if (req.url === '/status') {
+        counters.status += 1
+        res.end(JSON.stringify({ running: true, extension_connected: true }))
+        return
+      }
+      counters.command += 1
+      res.end(JSON.stringify(onCommand(JSON.parse(body))))
+    })
+  })
+  return { ...daemon, counters }
+}
+
+// 12. 热路径不再每条命令都打 /status
+await check('daemon 确认在跑后，后续命令不再先请求 /status', async () => {
+  wb.resetAddrCache()
+  const daemon = await okDaemon(() => ({ ok: true, data: { tabs: [] } }))
+  try {
+    const config = resolveConfig({ webbridgeAddr: daemon.addr, webbridgeAutoStart: false })
+    for (let i = 0; i < 5; i += 1) await wb.call(config, 'list_tabs', {}, { session: 'fault-test' })
+    assert.equal(daemon.counters.command, 5)
+    assert.equal(daemon.counters.status, 1, `status 被请求了 ${daemon.counters.status} 次`)
+  } finally {
+    await daemon.close()
+    wb.resetAddrCache()
+  }
+})
+
+// 13. 等待文本里的 $& / $' 不能被 String.replace 当成替换模式
+await check("waitForPageText：文本含 $& / $' 时原样送进页面", async () => {
+  wb.resetAddrCache()
+  const seen = []
+  const daemon = await okDaemon((request) => {
+    seen.push(String(request.args?.code ?? ''))
+    return { ok: true, data: { value: true } }
+  })
+  try {
+    const { waitForPageText } = await import('../lib/browser-state.mjs')
+    const config = resolveConfig({ webbridgeAddr: daemon.addr, webbridgeAutoStart: false })
+    const needle = "price $& total $' end"
+    const result = await waitForPageText(config, 'fault-test', { text: needle, timeoutMs: 500 })
+    assert.equal(result.ok, true)
+    assert.ok(seen[0].includes(JSON.stringify(needle)), `页面代码里的文本被改坏了：${seen[0].slice(0, 200)}`)
+  } finally {
+    await daemon.close()
+    wb.resetAddrCache()
+  }
+})
+
+// 14. 顶层与各帧都找不到元素 → 带帧清单的 KIMI_WEBRIDGE_TOOL，而不是 ReferenceError
+await check('click 在所有帧都找不到元素 → KIMI_WEBRIDGE_TOOL（不是 ReferenceError）', async () => {
+  wb.resetAddrCache()
+  const daemon = await okDaemon((request) => {
+    if (request.action === 'click') return { ok: false, error: { code: 'tool_error', message: 'element not found: #nope' } }
+    if (request.action === 'evaluate' && String(request.args?.code).includes('frameHandle')) {
+      return { ok: true, data: { value: { ok: false, reason: 'not-found', frames: [] } } }
+    }
+    return { ok: true, data: { value: {} } }
+  })
+  try {
+    const config = resolveConfig({ webbridgeAddr: daemon.addr, webbridgeAutoStart: false, language: 'en' })
+    const { createBrowserTools } = await import('../lib/tools/browser.mjs')
+    const click = createBrowserTools({ config, ctx: { get: () => undefined } }).find((tool) => tool.name === 'kimi_browser_click')
+    await assert.rejects(
+      () => click.execute({ selector: '#nope', verify: false }, { agent: { id: 'fault' } }),
+      (error) => {
+        assert.equal(error.code, CODES.WEBRIDGE_TOOL, `actual: ${error.name}: ${error.message}`)
+        assert.match(error.message, /#nope/)
+        return true
+      },
+    )
+  } finally {
+    await daemon.close()
+    wb.resetAddrCache()
+  }
+})
+
 console.log(`\n故障注入：${passed} 通过，${failed} 失败`)
 if (failed > 0) {
   for (const { name, error } of failures) console.error(`✗ ${name}\n  ${error.stack ?? error.message}`)
