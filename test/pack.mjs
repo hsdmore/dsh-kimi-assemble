@@ -105,7 +105,7 @@ check('locale 与 references 在包里', () => {
 })
 
 check('文档与协议文件在包里', () => {
-  for (const doc of ['README.md', 'README.zh.md', 'LICENSE', 'CHANGELOG.md']) {
+  for (const doc of ['README.md', 'LICENSE', 'CHANGELOG.md']) {
     assert.ok(has(doc), `missing ${doc}`)
   }
   // SECURITY.md 不在 files 里也可以，但它对可控制桌面的插件很重要；有就必须带上

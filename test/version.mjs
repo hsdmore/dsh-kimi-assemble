@@ -57,7 +57,7 @@ check('market/index.json 的版本与 package.json 一致', () => {
 })
 
 // 3) README 不许写死安装版本
-for (const file of ['README.md', 'README.zh.md']) {
+for (const file of ['README.md']) {
   check(`${file} 没有写死安装版本 pin`, () => {
     const text = read(file)
     const hit = text.match(new RegExp(`${pkg.name}@\\d+\\.\\d+\\.\\d+`))
@@ -76,7 +76,7 @@ check('README 声明的工具数与实际构建数量一致', async () => {
     ctx: { get: () => undefined, logger: { info() {}, warn() {} } },
   })
   const actual = tools.length
-  for (const file of ['README.md', 'README.zh.md']) {
+  for (const file of ['README.md']) {
     const text = read(file)
     const claimed = (text.match(/(\d+)\s*(?:native\s+)?tools|(\d+)\s*个工具/i) ?? [])[0]
     if (!claimed) continue
