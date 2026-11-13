@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] — 2026-11-13
+
+Documentation only.
+
+### Changed
+
+- **README rewritten and merged into one file**: English and 中文 now live in the same
+  `README.md` (anchor links at the top) instead of two parallel files. The old pair was 850 lines;
+  the new one is 175, with the detail moved where it belongs — tool arguments to `references/`,
+  the benchmark to `docs/BENCHMARK.md`, security to `SECURITY.md`.
+- `README.zh.md` removed (and dropped from the package `files`). Tests updated accordingly.
+
 ## [1.3.1] — 2026-10-30
 
 Field report from real work inside a corporate portal (an OA behind an iframe, Element UI style
